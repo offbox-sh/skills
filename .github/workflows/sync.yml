@@ -1,0 +1,40 @@
+# Keeps skills/offbox/SKILL.md equal to what the latest offbox release writes.
+name: sync
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Write the skill with the latest offbox
+        env:
+          OFFBOX_INSTALL_DIR: ${{ runner.temp }}/offbox
+        run: |
+          set -eu
+          mkdir -p "$OFFBOX_INSTALL_DIR"
+          curl -fsSL https://app.offbox.sh/install.sh | sh
+          offbox="$OFFBOX_INSTALL_DIR/offbox"
+          "$offbox" skill install --dir skills
+          git add skills
+          if git diff --cached --quiet; then
+            echo "The skill is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Skill from $("$offbox" --version)"
+          git push

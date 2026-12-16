@@ -1,0 +1,7 @@
+{
+  "name": "offbox",
+  "description": "Run a repository's tests, builds and dev server on its Offbox cloud machine, one per git worktree.",
+  "author": { "name": "Offbox", "url": "https://offbox.sh" },
+  "homepage": "https://offbox.sh/docs/agents",
+  "repository": "https://github.com/offbox-sh/skills"
+}

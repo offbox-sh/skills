@@ -1,0 +1,11 @@
+{
+  "name": "offbox",
+  "owner": { "name": "Offbox", "url": "https://offbox.sh" },
+  "plugins": [
+    {
+      "name": "offbox",
+      "source": "./",
+      "description": "Run a repository's tests, builds and dev server on its Offbox cloud machine, one per git worktree."
+    }
+  ]
+}
