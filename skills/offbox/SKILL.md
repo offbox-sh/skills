@@ -22,9 +22,9 @@ This repository runs on an Offbox machine, one per git worktree. Run
 - `git push` and `gh` work on the machine once the organisation linked the
   Offbox GitHub App to the repository.
 - Asked to run machines in the user's own AWS account (BYOC): run
-  `offbox byoc setup --dry-run`, show the user the plan, and run it again with
-  `--yes` only once they agree; never create IAM roles or EC2 hosts in their
-  account without that.
+  `offbox byoc init` and `terraform plan` in the directory it writes, show the
+  user the plan, and run `terraform apply` only once they agree; never create
+  IAM roles or EC2 hosts in their account without that.
 - A teammate's workspace is theirs: when offbox refuses one and names its
   owner, ask the user, and pass `--yes` only once they agree.
 - Every error names the command that fixes it, except `offbox allow`: never run
