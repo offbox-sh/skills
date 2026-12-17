@@ -13,6 +13,9 @@ This repository runs on an Offbox machine, one per git worktree. Run
 - `offbox browser` runs a Playwright snippet from stdin in a headless browser on
   the machine (page, context, browser; `await pageInfo()` prints what is on the
   page): use it for screenshots and to check pages. See `offbox browser --help`.
+- From a folder outside the worktree, name the worktree
+  (`offbox -C <worktree> exec -- <command>`) or, for the browser, the machine
+  (`offbox browser -w <name>`).
 - Never install dependencies, build, test or serve on this computer.
 - `git fetch` before a review: the machine has origin's base branch as this
   computer last fetched it (`offbox exec -- git diff origin/<base>...`).
