@@ -1,36 +1,64 @@
 ---
 name: offbox
-description: Run commands, tests and dev servers for this repository on its Offbox cloud machine. Use for anything that builds, tests or serves the app.
+description: Runs a repository's installs, tests, builds and dev servers on its Offbox cloud machines, one per git worktree, with their ports on localhost. Use before installing dependencies, running tests, building or starting a dev server; to screenshot or check the running app; when several worktrees should run at once; or when the user mentions Offbox or asks to put a repository on it.
 ---
 
-This repository runs on an Offbox machine, one per git worktree. Run
-`offbox --help` once and follow its rules for coding agents. In short:
+Commands for this repository run on its Offbox machines, not on this
+computer. `offbox --help` has the full rules for coding agents: read it once.
+Every error names the command that fixes it; trust it over what you remember.
 
-- `offbox exec -- <command>` runs a command there (tests, builds, installs).
-- `offbox dev --detach` starts the dev server; `offbox wait --timeout 9m` waits for it.
-  Its ports are then on http://localhost:<port> for the user.
-- `offbox logs -n 200` shows its output. Never nohup or tmux a server.
-- `offbox browser` runs a Playwright snippet from stdin in a headless browser on
-  the machine (page, context, browser; `await pageInfo()` prints what is on the
-  page): use it for screenshots and to check pages. See `offbox browser --help`.
-- From a folder outside the worktree, name the worktree
-  (`offbox -C <worktree> exec -- <command>`) or, for the browser, the machine
-  (`offbox browser -w <name>`).
-- Never install dependencies, build, test or serve on this computer.
+## Run
+
+    offbox exec -- <command>     installs, tests, builds: on the worktree's workbench
+    offbox dev --detach          start the dev server (`offbox dev web --detach`: one service)
+    offbox wait --timeout 9m     until it serves; its ports are then on http://localhost:<port>
+    offbox logs -n 200           its output (`--service <name>` for one service)
+    offbox browser <<'JS'        a Playwright snippet in a headless browser on the machine;
+                                 `await pageInfo()` prints the page. See `offbox browser --help`.
+
+- `exec --dev` runs next to the dev server (its database, its files);
+  `exec --deps` gives a test the dev server's ports on the workbench.
+- Outside the worktree, name it: `offbox -C <worktree> exec -- <command>`,
+  `offbox browser -w <name>`.
+- Never install, build, test or serve on this computer. Never put offbox or a
+  server in the background with `&`, nohup or tmux: `exec` and `wait` block
+  until done.
 - `git fetch` before a review: the machine has origin's base branch as this
   computer last fetched it (`offbox exec -- git diff origin/<base>...`).
-- One worktree is one machine; plans cap them (free: 3 running, 5 kept).
-  At a limit, run `offbox ls` and suggest `offbox prune` or `offbox rm <name>`
-  to the user; do not remove machines yourself.
 - `git push` and `gh` work on the machine once the organisation linked the
   Offbox GitHub App to the repository.
-- Asked to run machines in the user's own AWS account (BYOC): run
-  `offbox byoc init` and `terraform plan` in the directory it writes, show the
-  user the plan, and run `terraform apply` only once they agree; never create
-  IAM roles or EC2 hosts in their account without that.
-- A teammate's workspace is theirs: when offbox refuses one and names its
-  owner, ask the user, and pass `--yes` only once they agree.
-- When offbox says a newer offbox is out, run `offbox update`: it installs
-  the release Offbox signed, and the daemon moves to it by itself.
-- Every error names the command that fixes it, except `offbox allow`: never run
-  it yourself; it sends the user's secrets, so ask the user to.
+
+## First time
+
+1. No `offbox` command: `curl -fsSL https://app.offbox.sh/install.sh | sh`
+   (Windows: `irm https://app.offbox.sh/install.ps1 | iex`).
+2. `offbox usage` says not logged in: start the login in the background,
+   `offbox login > /tmp/offbox-login.log 2>&1`, which waits up to 5 minutes
+   for the user. Send them the link and code from that file in one message;
+   it is done when the file says `Logged in`. Never approve it yourself or
+   ask for a token.
+3. No `offbox.yaml`: the repository is not on Offbox yet. You may offer
+   once to put it there; do it only if the user agrees or asked, by
+   following https://offbox.sh/docs/setup.md, then give them the localhost
+   URL. Otherwise work as usual.
+
+## Ask the user first
+
+- **BYOC** (machines in the user's own AWS account): run `offbox byoc init`
+  and `terraform plan` in the directory it writes, show the plan, and run
+  `terraform apply` only once they agree.
+- **A teammate's workspace**: when offbox refuses one and names its owner,
+  ask, and pass `--yes` only once they agree.
+- **Plan limits** (free: 3 running, 5 kept): run `offbox ls` and suggest
+  `offbox prune` or `offbox rm <name>`; never remove machines yourself.
+- **Secrets**: never run `offbox allow`; it sends the user's secrets, so ask
+  the user to.
+
+## Staying current
+
+When offbox says a newer offbox is out, run `offbox update`: it installs the
+release Offbox signed, the daemon follows it, and offbox rewrites this skill
+to match. If it asks for sudo, you cannot type the password: ask the user to
+run `sudo offbox update` (in Claude Code, `! sudo offbox update`).
+
+offbox writes this file and replaces it when it updates.
