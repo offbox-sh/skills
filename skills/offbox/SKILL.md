@@ -30,5 +30,7 @@ This repository runs on an Offbox machine, one per git worktree. Run
   IAM roles or EC2 hosts in their account without that.
 - A teammate's workspace is theirs: when offbox refuses one and names its
   owner, ask the user, and pass `--yes` only once they agree.
+- When offbox says a newer offbox is out, run `offbox update`: it installs
+  the release Offbox signed, and the daemon moves to it by itself.
 - Every error names the command that fixes it, except `offbox allow`: never run
   it yourself; it sends the user's secrets, so ask the user to.
