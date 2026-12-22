@@ -5,6 +5,10 @@ description: Runs a repository's installs, tests, builds and dev servers on its 
 
 Commands for this repository run on its Offbox machines, not on this
 computer. `offbox --help` has the full rules for coding agents: read it once.
+For how a feature works (services, `offbox.yaml`, sharing), find its page in
+https://offbox.sh/llms.txt and read only that one.
+The repository's own `.claude/skills/offbox-repo/SKILL.md`, when there is one,
+says how it runs, signs in and is tested: read it first.
 Every error names the command that fixes it; trust it over what you remember.
 
 ## Run
@@ -18,6 +22,9 @@ Every error names the command that fixes it; trust it over what you remember.
 
 - `exec --dev` runs next to the dev server (its database, its files);
   `exec --deps` gives a test the dev server's ports on the workbench.
+- `offbox dev web` is enough when the organisation shares the api: web's
+  machine reaches the shared one (`offbox service ls`). It serves everyone:
+  never publish or remove one (`offbox service publish`, `rm`) unless asked.
 - Outside the worktree, name it: `offbox -C <worktree> exec -- <command>`,
   `offbox browser -w <name>`.
 - Never install, build, test or serve on this computer. Never put offbox or a
@@ -41,6 +48,8 @@ Every error names the command that fixes it; trust it over what you remember.
    once to put it there; do it only if the user agrees or asked, by
    following https://offbox.sh/docs/setup.md, then give them the localhost
    URL. Otherwise work as usual.
+4. It runs, but has no `.claude/skills/offbox-repo/SKILL.md`: you may offer
+   once to write it, by following https://offbox.sh/docs/repo-skill.md.
 
 ## Ask the user first
 
