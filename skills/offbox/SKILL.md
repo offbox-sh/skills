@@ -60,6 +60,11 @@ Every error names the command that fixes it; trust it over what you remember.
   ask, and pass `--yes` only once they agree.
 - **Plan limits** (free: 3 running, 5 kept): run `offbox ls` and suggest
   `offbox prune` or `offbox rm <name>`; never remove machines yourself.
+- **A bigger machine**: when work runs out of memory or is slow for want of
+  CPU, suggest `offbox resize <small|standard|large|xlarge>`, and run it once
+  they agree: a bigger size costs more an hour. The machine restarts once and
+  keeps its files. `--dev` or `--workbench` resizes one of the worktree's two;
+  new machines take `size:` in `offbox.yaml`.
 - **Secrets**: never run `offbox allow`; it sends the user's secrets, so ask
   the user to.
 
