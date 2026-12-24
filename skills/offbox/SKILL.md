@@ -25,6 +25,13 @@ Every error names the command that fixes it; trust it over what you remember.
 - `offbox dev web` is enough when the organisation shares the api: web's
   machine reaches the shared one (`offbox service ls`). It serves everyone:
   never publish or remove one (`offbox service publish`, `rm`) unless asked.
+- `offbox fork -n 2` copies the worktree's machine, uncommitted changes and
+  database included, and prints the new names: to try several fixes from one
+  state, or something risky. Use one with `offbox exec -w <name> -- <command>`
+  and `offbox dev -w <name>`, and `offbox rm <name>` those you made when done.
+- `offbox dev --at main` runs the dev server as of a commit beside the
+  worktree's (before and after a change), at http://<name>.localhost:<port>;
+  it prints the machine's name: `offbox rm <name>` when done.
 - Outside the worktree, name it: `offbox -C <worktree> exec -- <command>`,
   `offbox browser -w <name>`.
 - Never install, build, test or serve on this computer. Never put offbox or a
