@@ -1,6 +1,6 @@
 ---
 name: offbox
-description: Runs a repository's installs, tests, builds and dev servers on its Offbox cloud machines, one per git worktree, with their ports on localhost. Use before installing dependencies, running tests, building or starting a dev server; to screenshot or check the running app; when several worktrees should run at once; or when the user mentions Offbox or asks to put a repository on it.
+description: Runs a repository's installs, tests, builds and dev servers on its Offbox cloud machines, one per git worktree, with their ports on localhost. Use before installing dependencies, running tests, building or starting a dev server; to screenshot or check the running app; when several worktrees should run at once; to try several fixes on copies of a machine, compare with an earlier version, or save a machine's state for other worktrees; or when the user mentions Offbox or asks to put a repository on it.
 ---
 
 Commands for this repository run on its Offbox machines, not on this
@@ -22,16 +22,13 @@ Every error names the command that fixes it; trust it over what you remember.
 
 - `exec --dev` runs next to the dev server (its database, its files);
   `exec --deps` gives a test the dev server's ports on the workbench.
+- Longer than you can block, or several at once: `offbox exec --detach --
+  <command>` prints a job's name and returns; `offbox wait <job> --timeout 9m`
+  prints its new output and exits with its status (75: still running, wait
+  again); `offbox cancel <job>` ends it.
 - `offbox dev web` is enough when the organisation shares the api: web's
   machine reaches the shared one (`offbox service ls`). It serves everyone:
   never publish or remove one (`offbox service publish`, `rm`) unless asked.
-- `offbox fork -n 2` copies the worktree's machine, uncommitted changes and
-  database included, and prints the new names: to try several fixes from one
-  state, or something risky. Use one with `offbox exec -w <name> -- <command>`
-  and `offbox dev -w <name>`, and `offbox rm <name>` those you made when done.
-- `offbox dev --at main` runs the dev server as of a commit beside the
-  worktree's (before and after a change), at http://<name>.localhost:<port>;
-  it prints the machine's name: `offbox rm <name>` when done.
 - Outside the worktree, name it: `offbox -C <worktree> exec -- <command>`,
   `offbox browser -w <name>`.
 - Never install, build, test or serve on this computer. Never put offbox or a
@@ -42,6 +39,22 @@ Every error names the command that fixes it; trust it over what you remember.
 - `git push` and `gh` work on the machine once the organisation linked the
   Offbox GitHub App to the repository.
 
+## Copy a machine
+
+- **Several fixes from one state, or a risky migration**: `offbox fork -n 2`
+  copies the worktree's machine, uncommitted changes and database included,
+  and prints the new names. Use one with `offbox exec -w <name> -- <command>`
+  and `offbox dev -w <name>`. Nothing is synced to or from it: read the fix
+  that worked with `offbox exec -w <name> -- git diff`.
+- **Before and after a change**: `offbox dev --at main` serves a commit at
+  http://<name>.localhost:<port>, beside the worktree's own server.
+- **A state other worktrees will want** (a seeded database; not what setup
+  installs, which is reused anyway): `offbox snapshot <name>` saves the disk,
+  and `offbox dev --snapshot <name> --detach` starts another worktree's new
+  machine from it. Suggest it and wait for a yes: the whole organisation can
+  start from it, ignored files such as `.env` included.
+- `offbox rm <name>` the forks and `--at` machines you made: they are billed.
+
 ## First time
 
 1. No `offbox` command: `curl -fsSL https://app.offbox.sh/install.sh | sh`
@@ -51,11 +64,17 @@ Every error names the command that fixes it; trust it over what you remember.
    for the user. Send them the link and code from that file in one message;
    it is done when the file says `Logged in`. Never approve it yourself or
    ask for a token.
-3. No `offbox.yaml`: the repository is not on Offbox yet. You may offer
-   once to put it there; do it only if the user agrees or asked, by
-   following https://offbox.sh/docs/setup.md, then give them the localhost
-   URL. Otherwise work as usual.
-4. It runs, but has no `.claude/skills/offbox-repo/SKILL.md`: you may offer
+3. No `offbox.yaml`: `offbox exec` works all the same, on a machine with
+   Node.js, Bun, Python (uv), Go and Docker and nothing installed. Before the
+   first install, test or build, ask the user once whether to run this
+   repository on Offbox, unless they already said so: it sends the code to a
+   cloud machine. If yes, install with `offbox exec -- <install command>`
+   first, then run the rest the same way. If no, work as usual and do not
+   ask again.
+4. The dev server, an env file git ignores, a database, or a setup every
+   worktree should start with needs the file: offer to write it, by following
+   https://offbox.sh/docs/setup.md, then give them the localhost URL.
+5. It has the file, but no `.claude/skills/offbox-repo/SKILL.md`: you may offer
    once to write it, by following https://offbox.sh/docs/repo-skill.md.
 
 ## Ask the user first
