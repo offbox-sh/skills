@@ -15,7 +15,7 @@ Every error names the command that fixes it; trust it over what you remember.
 
     offbox exec -- <command>     installs, tests, builds: on the worktree's workbench
     offbox dev --detach          start the dev server (`offbox dev web --detach`: one service)
-    offbox wait --timeout 9m     until it serves; its ports are then on http://localhost:<port>
+    offbox wait --timeout 9m     until it serves (then on http://localhost:<port>) or has crashed
     offbox logs -n 200           its output (`--service <name>` for one service)
     offbox browser <<'JS'        a Playwright snippet in a headless browser on the machine;
                                  `await pageInfo()` prints the page. See `offbox browser --help`.
@@ -24,13 +24,13 @@ Every error names the command that fixes it; trust it over what you remember.
   `exec --deps` gives a test the dev server's ports on the workbench.
 - Longer than you can block, or several at once: `offbox exec --detach --
   <command>` prints a job's name and returns; `offbox wait <job> --timeout 9m`
-  prints its new output and exits with its status (75: still running, wait
-  again); `offbox cancel <job>` ends it.
+  prints new output and exits with its status, 75 while it runs, or 76 at the
+  first line that matches `--until '<regexp>'`. `offbox cancel <job>` ends it.
 - `offbox dev web` is enough when the organisation shares the api: web's
   machine reaches the shared one (`offbox service ls`). It serves everyone:
   never publish or remove one (`offbox service publish`, `rm`) unless asked.
 - Outside the worktree, name it: `offbox -C <worktree> exec -- <command>`,
-  `offbox browser -w <name>`.
+  `offbox -C <worktree> browser`.
 - Never install, build, test or serve on this computer. Never put offbox or a
   server in the background with `&`, nohup or tmux: `exec` and `wait` block
   until done.
@@ -82,8 +82,8 @@ Every error names the command that fixes it; trust it over what you remember.
 - **BYOC** (machines in the user's own AWS account): run `offbox byoc init`
   and `terraform plan` in the directory it writes, show the plan, and run
   `terraform apply` only once they agree.
-- **A teammate's workspace**: when offbox refuses one and names its owner,
-  ask, and pass `--yes` only once they agree.
+- **A teammate's workspace, or another worktree's machine**: when offbox
+  refuses one, ask, and pass `--yes` only once they agree.
 - **Plan limits** (free: 3 running, 5 kept): run `offbox ls` and suggest
   `offbox prune` or `offbox rm <name>`; never remove machines yourself.
 - **A bigger machine**: when work runs out of memory or lacks CPU, suggest
